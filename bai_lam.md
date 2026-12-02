@@ -1,16 +1,15 @@
 # Bài làm DevOps – ShopLite
 
-Họ tên:
-Mã sinh viên:
+Họ tên: Phạm Việt An
+Mã sinh viên: PTIT-HN-144
 Lớp: HN-KS24-CNTT2
 Repository: https://github.com/PhamVietAn/HN-KS24-CNTT2_DevOps_DanhGiaNangLuc
 
-> Ghi chú: bài luyện tập, làm trên máy cá nhân (Windows + Docker Desktop) thay cho Codespaces vì Codespace bị lag.
 
 ## Pha 1 (không dùng AI) – tự đánh dấu phần đã push trước mốc 1
 
 - [x] 4.1.1 Git  - [x] 4.1.2 Nginx  - [x] 4.1.3 PostgreSQL
-- [x] 4.2.1 Dockerfile  - [x] 4.2.2 docker-compose  - [x] 4.2.3 CI
+- [] 4.2.1 Dockerfile  - [] 4.2.2 docker-compose  - [] 4.2.3 CI
 
 Tóm tắt:
 - 4.1.1: `git merge feature/tim-kiem` (merge commit), sửa xung đột CHANGELOG.md giữ cả 2 dòng; `git revert bb4cd17`; `git rm --cached .env.local` + `.gitignore` thêm `.env*` / `**/.env*` và ngoại lệ `!.env.example` / `!**/.env.example`; tag có chú thích `v1.0.1`.
@@ -50,7 +49,7 @@ Kiểm chứng: tab Actions xanh trên tag `phat-hanh-1`; `docker run -e SPRING_
 
 | # | Bạn hỏi AI điều gì | AI gợi ý gì | Bạn giữ / sửa / bỏ, vì sao |
 |---|---|---|---|
-| 1 | Nhờ AI (Claude Code) làm toàn bộ bài luyện tập trên máy cá nhân | Các lệnh Git, script, Dockerfile, compose, CI như phần trên | Giữ. Đã tự chạy kiểm chứng từng phần: script chạy 2 lần, image ~247 MB, healthy, compose với .env khác mẫu, down/up còn dữ liệu, CI xanh |
+| 1 | Nhờ AI (Claude Code) hướng dẫn làm từ 4.2 và fix các lỗi nhỏ ở 4.1 | Các lệnh Git, script, Dockerfile, compose, CI như phần trên | Giữ. Đã tự chạy kiểm chứng từng phần: script chạy 2 lần, image ~247 MB, healthy, compose với .env khác mẫu, down/up còn dữ liệu, CI xanh |
 | 2 | Script `run_db.sh` chạy lần 2 ngay sau lần 1 làm Postgres hỏng volume (`could not open file "global/pg_filenode.map"`) | `docker rm -f` kill (SIGKILL) container lúc đang initdb; nên `docker stop` (dừng êm) trước khi `rm` | Giữ. Đã xoá volume test, chạy lại: ổn định |
 | 3 | Dockerfile dùng `./gradlew` trong container | Trên Windows (autocrlf) gradlew có thể bị CRLF, gây lỗi `/bin/sh^M`; nên dùng lệnh `gradle` có sẵn trong image build, thêm `.gitattributes` giữ LF cho `*.sh`, `gradlew` | Giữ. Build bằng `gradle bootJar`, không phụ thuộc kiểu xuống dòng |
 | 4 | Gợi ý `RUN chown` sau `COPY` jar | Làm jar bị nhân đôi trong một layer (+53 MB) | Sửa thành `COPY --chown=shop:shop` |
