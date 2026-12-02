@@ -6,15 +6,24 @@ name: shoplite-tk
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: shop
+      POSTGRES_DB: shoplite
       POSTGRES_USER: shoplite
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - tk-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shoplite -d shoplite"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
   shop:
     build: ../app
+    restart: unless-stopped
+    mem_limit: 512m
     environment:
       SERVER_PORT: "9090"
       DB_HOST: db
@@ -22,17 +31,26 @@ services:
       DB_USER: shoplite
       DB_PASSWORD: ${DB_PASSWORD}
       APP_VERSION: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9090/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   web:
     image: nginx:1.27-alpine
+    restart: unless-stopped
     ports:
       - "8085:80"
     volumes:
-      - ./nginx:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - api
+      shop:
+        condition: service_healthy
 
 volumes:
   tk-db:
